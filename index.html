@@ -68,6 +68,11 @@ input{font-size:16px}
 #shuffle{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M16%203h5v5h-2V6.4L5.4%2020%204%2018.6%2017.6%205H16zM4%205.4%205.4%204l5%205L9%2010.4zM14.6%2013l4.4%204.6V16h2v5h-5v-2h1.6l-4.4-4.6z%27/%3E%3C/svg%3E")}
 #repeat{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M17%202l4%204-4%204V7H7v4H5V5h12zM7%2022l-4-4%204-4v3h10v-4h2v6H7z%27/%3E%3C/svg%3E")}
 }
+@media(max-width:700px){
+#now{grid-area:1/1/2/4}#eqBtn{grid-area:1/4;font-size:0;min-height:44px}
+#eqBtn::before{content:"";display:inline-block;vertical-align:middle;width:24px;height:24px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#eqBtn{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5%203h2v8h2v3H7v7H5v-7H3v-3h2zM11%203h2v3h2v3h-2v12h-2V9H9V6h2zM17%203h2v11h2v3h-2v4h-2v-4h-2v-3h2z%27/%3E%3C/svg%3E")}
+}
 </style>
 </head>
 <body>
@@ -77,7 +82,6 @@ input{font-size:16px}
     <input id="search" type="search" placeholder="Search your music">
     <button class="primary" id="add">Add music</button>
     <button id="syncBtn">Sync</button>
-    <label style="display:flex;align-items:center;gap:6px">Bass <input id="bass" type="range" min="-10" max="12" step="1" value="0" style="width:110px;accent-color:#5eead4"></label>
     <button id="delList" hidden>Delete playlist</button>
     <input id="file" type="file" accept="audio/*" multiple hidden>
   </div>
@@ -97,6 +101,7 @@ input{font-size:16px}
   <button id="next" aria-label="Next">⏭</button>
   <button id="repeat" title="Repeat all">Repeat</button>
   <span id="time">0:00</span><input id="seek" type="range" min="0" max="100" value="0" aria-label="Position"><span id="dur">0:00</span>
+  <button id="eqBtn" title="Equaliser" aria-label="Equaliser">🎚️</button>
   <button id="mic" title="Lyrics" aria-label="Lyrics">🎤</button>
   <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
 </footer>
@@ -112,6 +117,10 @@ input{font-size:16px}
   <button class="primary">Sign in</button><button type="button" id="loginClose">Cancel</button><p id="loginMsg"></p></form>
 </dialog>
 <input id="photoFile" type="file" accept="image/*" hidden>
+<dialog id="eq" style="position:fixed;top:auto;bottom:170px;margin:0 auto;width:min(360px,94vw);background:#151b27;color:#e8eef7;border:1px solid #232c3d;border-radius:14px;padding:16px;z-index:6">
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"><button data-eq="-12,0,0" style="background:#ffffff14">No bass</button><button data-eq="0,0,0" style="background:#ffffff14">Normal</button><button data-eq="6,0,0" style="background:#ffffff14">Bass boost</button><button data-eq="10,-2,0" style="background:#ffffff14">Deep bass</button><button data-eq="-2,5,2" style="background:#ffffff14">Vocal</button></div><label style="display:flex;gap:10px;align-items:center"><span style="width:50px">Bass</span><input id="eqLow" type="range" min="-12" max="12" value="0" style="flex:1;accent-color:#5eead4"></label><label style="display:flex;gap:10px;align-items:center"><span style="width:50px">Mid</span><input id="eqMid" type="range" min="-12" max="12" value="0" style="flex:1;accent-color:#5eead4"></label><label style="display:flex;gap:10px;align-items:center"><span style="width:50px">Treble</span><input id="eqHigh" type="range" min="-12" max="12" value="0" style="flex:1;accent-color:#5eead4"></label>
+  <button id="eqClose" style="margin-top:8px">Close</button>
+</dialog>
 <audio id="audio"></audio>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>

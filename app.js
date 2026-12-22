@@ -310,21 +310,36 @@ $('loginForm').onsubmit = async e => {
   if (!error) { $('login').close(); sync(); }
 };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) changed(); });
-// Bass control. The audio engine only starts once you use it.
-let ctx, low;
-function setBass(db) {
+// Equaliser. The audio engine only starts once a setting is changed.
+let ctx, bands, pre;
+const eqInputs = ['eqLow', 'eqMid', 'eqHigh'].map($);
+function applyEq() {
+  const values = eqInputs.map(i => Number(i.value));
   if (!ctx) {
-    if (!db) return;
+    if (values.every(v => !v)) return;
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    low = ctx.createBiquadFilter();
-    low.type = 'lowshelf';
-    low.frequency.value = 160;
-    ctx.createMediaElementSource(audio).connect(low).connect(ctx.destination);
+    bands = [['lowshelf', 160], ['peaking', 1000], ['highshelf', 4000]].map(([type, hz]) => {
+      const f = ctx.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = hz;
+      return f;
+    });
+    pre = ctx.createGain();
+    ctx.createMediaElementSource(audio).connect(pre).connect(bands[0]).connect(bands[1]).connect(bands[2]).connect(ctx.destination);
   }
   ctx.resume();
-  low.gain.value = db;
+  bands.forEach((f, n) => f.gain.value = values[n]);
+  pre.gain.value = 10 ** (-Math.max(0, ...values) / 40); // headroom against distortion
 }
-$('bass').value = localStorage.getItem('bass') || 0;
-$('bass').oninput = e => { localStorage.setItem('bass', e.target.value); setBass(Number(e.target.value)); };
-document.addEventListener('click', () => setBass(Number($('bass').value)));
+function setEq(values) {
+  eqInputs.forEach((input, n) => input.value = values[n]);
+  localStorage.setItem('eq', values.join());
+  applyEq();
+}
+eqInputs.forEach((input, n) => input.value = (localStorage.getItem('eq') || '0,0,0').split(',')[n]);
+eqInputs.forEach(input => input.oninput = () => setEq(eqInputs.map(i => i.value)));
+document.querySelectorAll('[data-eq]').forEach(btn => btn.onclick = () => setEq(btn.dataset.eq.split(',')));
+$('eqBtn').onclick = () => $('eq').open ? $('eq').close() : ($('lyrics').close(), $('eq').show());
+$('eqClose').onclick = () => $('eq').close();
+document.addEventListener('click', applyEq);
 open().then(load).then(sync);
