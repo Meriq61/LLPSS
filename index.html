@@ -57,6 +57,17 @@ footer{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 10px
 #lyrics{bottom:170px}
 input{font-size:16px}
 }
+@media(max-width:700px){
+#prev,#play,#next,#mic,#shuffle,#repeat{font-size:0!important;min-height:44px}
+#prev::before,#play::before,#next::before,#mic::before,#shuffle::before,#repeat::before{content:"";display:inline-block;vertical-align:middle;width:24px;height:24px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#prev{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M6%205h2v14H6zM19%205v14L9%2012z%27/%3E%3C/svg%3E")}
+#play{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M7%204v16l13-8z%27/%3E%3C/svg%3E")}
+#play.playing{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M6%205h4v14H6zM14%205h4v14h-4z%27/%3E%3C/svg%3E")}
+#next{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M16%205h2v14h-2zM5%205l10%207-10%207z%27/%3E%3C/svg%3E")}
+#mic{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%203a3%203%200%2000-3%203v5a3%203%200%20006%200V6a3%203%200%2000-3-3zM5%2011h2a5%205%200%200010%200h2a7%207%200%2001-6%206.9V21h-2v-3.1A7%207%200%20015%2011z%27/%3E%3C/svg%3E")}
+#shuffle{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M16%203h5v5h-2V6.4L5.4%2020%204%2018.6%2017.6%205H16zM4%205.4%205.4%204l5%205L9%2010.4zM14.6%2013l4.4%204.6V16h2v5h-5v-2h1.6l-4.4-4.6z%27/%3E%3C/svg%3E")}
+#repeat{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M17%202l4%204-4%204V7H7v4H5V5h12zM7%2022l-4-4%204-4v3h10v-4h2v6H7z%27/%3E%3C/svg%3E")}
+}
 </style>
 </head>
 <body>
@@ -65,6 +76,8 @@ input{font-size:16px}
   <div class="bar">
     <input id="search" type="search" placeholder="Search your music">
     <button class="primary" id="add">Add music</button>
+    <button id="syncBtn">Sync</button>
+    <label style="display:flex;align-items:center;gap:6px">Bass <input id="bass" type="range" min="-10" max="12" step="1" value="0" style="width:110px;accent-color:#5eead4"></label>
     <button id="delList" hidden>Delete playlist</button>
     <input id="file" type="file" accept="audio/*" multiple hidden>
   </div>
@@ -92,8 +105,15 @@ input{font-size:16px}
   <div id="lines"></div>
   <input id="lrcFile" type="file" hidden>
 </dialog>
+<dialog id="login" style="margin:auto;background:#151b27;color:#e8eef7;border:1px solid #232c3d;border-radius:14px;padding:18px;width:min(340px,92vw)">
+  <form id="loginForm" style="display:grid;gap:10px"><h2>Sign in to sync</h2>
+  <input name="email" type="email" placeholder="Email" required style="padding:9px;background:#0b0f17;border:1px solid #232c3d;border-radius:6px">
+  <input name="password" type="password" placeholder="Password" required style="padding:9px;background:#0b0f17;border:1px solid #232c3d;border-radius:6px">
+  <button class="primary">Sign in</button><button type="button" id="loginClose">Cancel</button><p id="loginMsg"></p></form>
+</dialog>
 <input id="photoFile" type="file" accept="image/*" hidden>
 <audio id="audio"></audio>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
 </body>
 </html>
